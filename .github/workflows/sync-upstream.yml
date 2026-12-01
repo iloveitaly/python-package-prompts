@@ -1,0 +1,26 @@
+name: Sync Upstream Instructions
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: jdx/mise-action@v5
+      - uses: astral-sh/setup-uv@v10.4.1
+      - name: Pull upstream instructions
+        run: just pull-upstream
+      - uses: stefanzweifel/git-auto-commit-action@v7
+        with:
+          commit_message: "docs: sync upstream instructions"

@@ -1,25 +1,22 @@
-set shell := ["zsh", "-c"]
-set script-interpreter := ["zsh", "-e"]
+set shell := ["zsh", "-euo", "pipefail", "-c"]
+set script-interpreter := ["zsh", "-euo", "pipefail"]
 
-# upstream repository configuration
-upstream_repo := "https://github.com/iloveitaly/llm-ide-rules/blob/master"
+UPSTREAM_REPO := "https://raw.githubusercontent.com/iloveitaly/llm-ide-rules/master"
 
 # pull latest rules from upstream repository
 pull-upstream:
-    just _retrieve {{upstream_repo / ".github/instructions/python.instructions.md"}}
-    just _retrieve {{upstream_repo / ".github/copilot-instructions.md"}}
-    just _retrieve {{upstream_repo / ".github/prompts/standalone-python-scripts.prompt.md"}}
-    llm-ide-rules implode github
+    just _retrieve .github/copilot-instructions.md
+    just _retrieve .github/instructions/python.instructions.md
+    just _retrieve .github/instructions/justfiles.instructions.md
+    just _retrieve .github/instructions/mise.instructions.md
+    uvx llm-ide-rules implode github
+    uvx llm-ide-rules explode
 
-[private]
 [script]
-_retrieve url:
-    # extract the path after blob/<branch>/
-    file_path=$(echo "{{url}}" | sed -E 's/.*blob\/[^\/]+\/(.*)/\1/')
-    
-    print "Downloading {{url}} -> $file_path"
-    mkdir -p "$(dirname "$file_path")"
-    http --follow --download "{{url}}?raw=true" --output "$file_path"
+_retrieve path:
+    echo "Downloading {{UPSTREAM_REPO}}/{{path}} -> {{path}}"
+    mkdir -p "$(dirname "{{path}}")"
+    curl -fsSL "{{UPSTREAM_REPO}}/{{path}}" --output "{{path}}"
 
 # sync repository metadata with github
 github-repo-set-metadata:
