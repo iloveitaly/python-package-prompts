@@ -16,8 +16,11 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: jdx/mise-action@v5
+        with:
+          bootstrap: true
+          bootstrap_args: --update --yes
       - uses: astral-sh/setup-uv@v10.4.1
       - name: Pull upstream instructions
         run: just pull-upstream
