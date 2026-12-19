@@ -1,2 +1,5 @@
 [tools]
 just = "latest"
+
+[bootstrap.packages]
+"apt:zsh" = { os = "linux" }
